@@ -115,6 +115,7 @@ function unitPage(u){
   let h=`<section class="page"><div class="uhead"><h2><small>単元${u.no}</small>${esc(u.title)}</h2><div class="meta">${esc(u.era||"")}${u.page?"<br>"+esc(u.page):""}</div></div>
    <div class="name">　　月　　日　　名前（　　　　　　　　　　　）</div>
    <div class="catch">${esc(u.catch)}</div>
+   ${u.illust&&u.illust.img?`<img class="fig" src="${esc(u.illust.img)}" alt="単元${u.no}のイラスト">`:""}
    <div class="steps">${u.flowSteps.map(s=>`<span>${esc(s)}</span>`).join("<i>→</i>")}</div>
    <h4>流れでわかる</h4>`;
   h+=u.flow.map(s=>`<h3>${esc(s.h)}</h3>${s.img?`<img class="fig" src="${esc(s.img)}" alt="${esc(s.imgAlt||"")}">`:""}${talk(s.talk)}${s.p.map(p=>`<p>${fmt(p)}</p>`).join("")}${talk(s.talk2)}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}`).join("");
