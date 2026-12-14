@@ -139,6 +139,7 @@ th{background:var(--redbg);color:var(--red);font-weight:700}
 .qtype{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 8px;background:light-dark(#fbf1dc,#3a301c);color:var(--gold);margin-bottom:6px}
 .q{white-space:pre-line}
 .qsticky{position:sticky;top:64px;z-index:4;background:var(--bg);padding:6px 0 1px}
+.sdsvg{display:block;width:100%;max-width:520px;margin:0 auto;color:var(--ink)}.sdinfo{text-align:center;font-size:14.5px;margin:6px 0 8px;line-height:1.7}.sdrow{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px;margin:4px 0;flex-wrap:wrap}.sdrow input{flex:1;min-width:150px;accent-color:var(--red)}.sdrow small{width:100%;text-align:right;font-weight:400;color:var(--sub);margin-top:-4px}
 .fig2{margin:12px 0 4px;background:var(--bg);border-radius:12px;padding:10px}.fig2 figcaption{font-weight:900;font-size:15px}.kei{display:block;width:100%;min-width:520px;height:auto}.kei text{cursor:pointer}
 .sumimg{cursor:zoom-in;display:block;width:100%;height:auto;border-radius:12px;margin:4px 0 12px;border:1px solid var(--line)}
 /* 赤シートボタン */
@@ -284,7 +285,7 @@ function illus(u){
 function flow(u){
   return head(u)+`<div class="catch">${esc(u.catch)}</div>`+illus(u)+
   `<p class="howto">赤い字が重要語句。右下の「赤シート」で隠し、タップで1つずつめくれます。図はタップすると大きく見られます。</p>`+
-  u.flow.map((s,si)=>`<section class="card"><h3>${esc(s.h)}</h3>${s.img?`<img class="sumimg" data-act="zoom" src="${esc(s.img)}" alt="${esc(s.imgAlt||"")}の図" loading="lazy">`:""}${talk(s.talk)}${s.p.map(p=>`<p>${fmt(p)}</p>`).join("")}${talk(s.talk2)}${s.fig?`<figure class="fig2"><figcaption>${esc(s.fig.title)}</figcaption><div class="scroll">${s.fig.svg}</div><p class="howto">${esc(s.fig.note)}</p></figure>`:""}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}${kpTable(s)}<div class="secbtns"><button class="btn vobtn" data-act="voice" data-sec="${si}">🔊 音声解説</button>${secQs(u,s).length>=2?`<button class="btn secmini" data-act="mini" data-sec="${si}">${esc(s.h.charAt(0))} のミニテスト</button>`:""}</div></section>`).join("")+
+  u.flow.map((s,si)=>`<section class="card"><h3>${esc(s.h)}</h3>${s.img?`<img class="sumimg" data-act="zoom" src="${esc(s.img)}" alt="${esc(s.imgAlt||"")}の図" loading="lazy">`:""}${talk(s.talk)}${s.p.map(p=>`<p>${fmt(p)}</p>`).join("")}${talk(s.talk2)}${s.widget?`<figure class="fig2"><figcaption>${esc(s.widget.title)}</figcaption><div class="wd" data-w="${esc(s.widget.type)}"></div><p class="howto">${esc(s.widget.note||"")}</p></figure>`:""}${s.fig?`<figure class="fig2"><figcaption>${esc(s.fig.title)}</figcaption><div class="scroll">${s.fig.svg}</div><p class="howto">${esc(s.fig.note)}</p></figure>`:""}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}${kpTable(s)}<div class="secbtns"><button class="btn vobtn" data-act="voice" data-sec="${si}">🔊 音声解説</button>${secQs(u,s).length>=2?`<button class="btn secmini" data-act="mini" data-sec="${si}">${esc(s.h.charAt(0))} のミニテスト</button>`:""}</div></section>`).join("")+
   (u.tables||[]).map(t=>`<section class="card"><h3>${esc(t.title)}</h3>${t.img&&typeof IMG!=="undefined"&&IMG[t.img]?`<p class="howto" style="margin:0">画像をタップすると大きく見られます。</p><img class="sumimg" data-act="zoom" src="${IMG[t.img]}" alt="${esc(t.title)}のイラスト" loading="lazy">`:""}<div class="scroll"><table><thead><tr>${t.head.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${fmt(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`).join("")+
   `<div class="row" style="justify-content:center;margin:20px 0 0"><button class="btn" style="border-color:var(--gold);color:var(--gold)" data-act="mini">ミニテスト（5問）</button></div>`+(u.timeline&&u.timeline.length?nextBtn("tl","年表で流れを確認する"):nextBtn("quiz","4択テストに挑戦"));
 }
@@ -489,6 +490,7 @@ function render(scroll){
   if(st.m==="tl"&&!(u.timeline&&u.timeline.length))st.m="flow";
   renderTabs();
   $("#main").innerHTML=VIEWS[st.m](u);
+  initWidgets();
   const sheetOK=st.m==="flow"||st.m==="tl";
   $("#sheetBtn").classList.toggle("hide",!sheetOK);if(!sheetOK)$("#openAll").classList.add("hide");else $("#openAll").classList.toggle("hide",!st.sheet);
   document.body.classList.toggle("sheet",st.sheet&&sheetOK);
@@ -545,6 +547,48 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(vo)voClose();els
 $("#pop").addEventListener("click",e=>{if(e.target.id==="pop")closePop()});
 $("#sheetBtn").addEventListener("click",()=>setSheet(!st.sheet));
 $("#openAll").addEventListener("click",()=>{const all=document.querySelectorAll(".rs");const anyHidden=[...all].some(x=>!x.classList.contains("open"));all.forEach(x=>x.classList.toggle("open",anyHidden));$("#openAll").textContent=anyHidden?"ぜんぶかくす":"ぜんぶめくる"});
+/* ----- 動く図（ウィジェット） ----- */
+const WIDGETS={
+ sd:{state:{d:180,s:20,p:140},
+  draw(el){
+   const S=this.state, X=q=>50+q*3.3, Y=p=>260-p*1.2;
+   const qd=p=>Math.max(0,Math.min(100,(S.d-p)/1.6)), qs=p=>Math.max(0,Math.min(100,(p-S.s)/1.6));
+   const pe=(S.d+S.s)/2, qe=(S.d-S.s)/3.2, P=S.p, Qd=qd(P), Qs=qs(P), gap=Math.round(Qs-Qd);
+   const line=(f,col,lab,lx)=>{const pts=[];for(let p=0;p<=200;p+=5){const q=f(p);if(q>0&&q<100)pts.push(`${X(q).toFixed(1)},${Y(p).toFixed(1)}`)}
+     return `<polyline points="${pts.join(" ")}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`};
+   const dq=p=>(S.d-p)/1.6, sq=p=>(p-S.s)/1.6;
+   const lab=(f,col,t)=>{let pp=null;for(let p=200;p>=0;p-=2){const q=f(p);if(q>2&&q<96){pp=p;break}}return pp==null?"":`<text x="${X(f(pp))+(t==="需要曲線"?6:-6)}" y="${Y(pp)+16}" font-size="14" font-weight="900" fill="${col}" text-anchor="${t==="需要曲線"?"start":"end"}">${t}</text>`};
+   let s=`<svg viewBox="0 0 400 300" class="sdsvg" role="img" aria-label="需要曲線と供給曲線のグラフ">
+    <line x1="50" y1="260" x2="385" y2="260" stroke="currentColor" stroke-width="1.5"/><line x1="50" y1="260" x2="50" y2="15" stroke="currentColor" stroke-width="1.5"/>
+    <text x="385" y="285" font-size="13" text-anchor="end" fill="currentColor">数量（個）→</text><text x="8" y="12" font-size="13" fill="currentColor">↑価格（円）</text>
+    ${[50,100,150,200].map(p=>`<text x="44" y="${Y(p)+4}" font-size="11" text-anchor="end" fill="currentColor">${p}</text>`).join("")}
+    ${S.d!==180?`<g opacity=".3" stroke-dasharray="6 5">${line(p=>(180-p)/1.6,"#d63a4a")}</g>`:""}${S.s!==20?`<g opacity=".3" stroke-dasharray="6 5">${line(p=>(p-20)/1.6,"#2f6fd6")}</g>`:""}${line(dq,"#d63a4a")}${line(sq,"#2f6fd6")}${lab(dq,"#d63a4a","需要曲線")}${lab(sq,"#2f6fd6","供給曲線")}`;
+   if(qe>0&&qe<100&&pe>0&&pe<200){s+=`<line x1="50" y1="${Y(pe)}" x2="${X(qe)}" y2="${Y(pe)}" stroke="#888" stroke-dasharray="4 4"/><line x1="${X(qe)}" y1="${Y(pe)}" x2="${X(qe)}" y2="260" stroke="#888" stroke-dasharray="4 4"/><circle cx="${X(qe)}" cy="${Y(pe)}" r="6" fill="#2a9d5c"/>`}
+   const col=gap>0?"#2f6fd6":gap<0?"#d63a4a":"#2a9d5c";
+   s+=`<line x1="50" y1="${Y(P)}" x2="385" y2="${Y(P)}" stroke="#e08a00" stroke-width="2.5"/><text x="56" y="${Y(P)-6}" font-size="13" font-weight="900" text-anchor="start" fill="#e08a00" paint-order="stroke" stroke="var(--bg)" stroke-width="4">いまの価格 ${Math.round(P)}円</text>`;
+   if(Math.abs(gap)>=1){s+=`<rect x="${X(Math.min(Qd,Qs))}" y="${Y(P)-7}" width="${Math.abs(X(Qs)-X(Qd))}" height="14" fill="${col}" opacity=".25"/>`}
+   s+=`<circle cx="${X(Qd)}" cy="${Y(P)}" r="5" fill="#d63a4a"/><circle cx="${X(Qs)}" cy="${Y(P)}" r="5" fill="#2f6fd6"/></svg>`;
+   const msg=Math.abs(gap)<1?`<b style="color:#2a9d5c">需要量＝供給量。これが均衡価格（約${Math.round(pe)}円）です。</b>`:gap>0?`<b style="color:#2f6fd6">供給量が需要量より ${gap}個 多い → 売れ残り → 価格は下がる ↓</b>`:`<b style="color:#d63a4a">需要量が供給量より ${-gap}個 多い → 品不足 → 価格は上がる ↑</b>`;
+   el.innerHTML=s+`<div class="sdinfo"><span style="color:#d63a4a">需要量（買いたい）${Math.round(Qd)}個</span>　<span style="color:#2f6fd6">供給量（売りたい）${Math.round(Qs)}個</span><br>${msg}</div>
+    <label class="sdrow">価格<input type="range" min="20" max="200" step="1" value="${P}" data-wi="sd:p"></label>
+    <label class="sdrow">需要<input type="range" min="120" max="240" step="1" value="${S.d}" data-wi="sd:d"><small>人気がない ⇔ 人気がある</small></label>
+    <label class="sdrow">供給<input type="range" min="-40" max="80" step="1" value="${-S.s+40}" data-wi="sd:s"><small>少ない（不作）⇔ 多い（豊作）</small></label>
+    <div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap">
+     <button class="btn" data-wa="sd:eq">均衡価格まで動かす</button><button class="btn ghost" data-wa="sd:pop">人気が出た！</button><button class="btn ghost" data-wa="sd:bad">台風で不作…</button><button class="btn ghost" data-wa="sd:reset">もとにもどす</button></div>`;
+  },
+  input(k,v){if(k==="s")this.state.s=40-v;else this.state[k]=v},
+  act(a,el){const S=this.state;
+   if(a==="reset"){S.d=180;S.s=20;S.p=140}
+   if(a==="pop"){S.d=220}
+   if(a==="bad"){S.s=60}
+   if(a==="eq"){const go=()=>{const pe=(S.d+S.s)/2,dp=pe-S.p;if(Math.abs(dp)<.6){S.p=Math.round(pe);this.draw(el);return}S.p+=dp*.15;this.draw(el);requestAnimationFrame(go)};go();return}
+   this.draw(el)}
+ }
+};
+function initWidgets(){document.querySelectorAll(".wd[data-w]").forEach(el=>{const w=WIDGETS[el.dataset.w];if(w)w.draw(el)})}
+document.addEventListener("input",e=>{const d=e.target.dataset.wi;if(!d)return;const [w,k]=d.split(":"),W=WIDGETS[w],el=e.target.closest(".wd");W.input(k,+e.target.value);
+  const keep=k;W.draw(el);const n=el.querySelector(`[data-wi="${w}:${keep}"]`);if(n)n.focus()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-wa]");if(!b)return;const [w,a]=b.dataset.wa.split(":");WIDGETS[w].act(a,b.closest(".wd"))});
 document.addEventListener("change",e=>{
   if(e.target.dataset.act!=="img"||!e.target.files[0])return;
   const u=UNITS[st.u], fr=new FileReader();
