@@ -117,7 +117,7 @@ function unitPage(u){
    <div class="catch">${esc(u.catch)}</div>
    <div class="steps">${u.flowSteps.map(s=>`<span>${esc(s)}</span>`).join("<i>→</i>")}</div>
    <h4>流れでわかる</h4>`;
-  h+=u.flow.map(s=>`<h3>${esc(s.h)}</h3>${s.img?`<img class="fig" src="${esc(s.img)}" alt="${esc(s.imgAlt||"")}">`:""}${talk(s.talk)}${s.p.map(p=>`<p>${fmt(p)}</p>`).join("")}${talk(s.talk2)}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}`).join("");
+  h+=u.flow.map(s=>`<h3>${esc(s.h)}</h3>${talk(s.talk)}${s.p.map(p=>`<p>${fmt(p)}</p>`).join("")}${talk(s.talk2)}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}`).join("");
   h+=(u.tables||[]).map(t=>`<h4>${esc(t.title)}</h4><table><thead><tr>${t.head.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${fmt(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`).join("");
   if(u.timeline&&u.timeline.length)h+=`<h4>年表で確認</h4><table class="tl"><tbody>${u.timeline.map(e=>`<tr><td>${esc(e.y)}</td><td>${fmt(e.t)}</td></tr>`).join("")}</tbody></table>`;
   const ans=[];
