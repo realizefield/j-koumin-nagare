@@ -81,8 +81,8 @@ th{background:var(--redbg);color:var(--red)}
   <h1>テキスト（印刷用）</h1>
   <div class="grp" id="units"></div>
   <div class="grp">
-    <label><input type="radio" name="mode" value="red" checked>赤字版（赤シート用）</label>
-    <label><input type="radio" name="mode" value="blank">書きこみ版（穴うめ）</label>
+    <label><input type="radio" name="mode" value="red">赤字版</label>
+    <label><input type="radio" name="mode" value="blank" checked>書きこみ版（穴うめ）</label>
     <label><input type="radio" name="mode" value="ans">解答編（別冊）</label>
     <label><input type="checkbox" id="showAns">解答をつける</label>
   </div>
@@ -1536,10 +1536,10 @@ function unitPage(u){
   return h+`</section>`;
 }
 function cover(){
-  return `<section class="page cover"><p>江原予備校</p><h1>中学公民<br>流れでわかる公民</h1><p>流れをつかんで、赤シートで覚える</p>
+  return `<section class="page cover"><p>江原予備校</p><h1>中学公民<br>流れでわかる公民</h1><p>流れをつかんで、書きこんで覚える</p>
    <ol>${UNITS.map(u=>`<li value="${u.no}">${esc(u.title)}</li>`).join("")}</ol>
    <div class="howuse"><p><b>このテキストの使い方</b></p>
-      <p>① 本文を読もう。赤い字が大切な言葉です。赤シートで隠して言えるか練習しよう（書きこみ版は、空らんに書きこもう）。</p>
+      <p>① 本文を読みながら、空らん（①②…）に大切な言葉を書きこもう。答えは解答編でたしかめよう。</p>
    <p>②「つながりポイント」で、前後の単元とのつながりを確認しよう。</p>
    <p>③ 最後に確認テスト。まちがえたところは本文にもどって読み直そう。</p>
    <p>サイト版では、わからない言葉をタップすると説明が出ます。</p></div></section>`;
@@ -1554,7 +1554,7 @@ function render(){
 }
 document.addEventListener("change",e=>{const d=e.target.dataset;if(d.u){e.target.checked?sel.add(d.u):sel.delete(d.u)}render()});
 const q=new URLSearchParams(location.search);
-if(q.get("mode")==="blank"||q.get("mode")==="ans")document.querySelector(`input[value=${q.get("mode")}]`).checked=true;
+if(["red","blank","ans"].includes(q.get("mode")))document.querySelector(`input[value=${q.get("mode")}]`).checked=true;
 if(q.get("ans")==="0")$("#showAns").checked=false;
 if(q.get("u")){sel.clear();q.get("u").split(",").forEach(n=>{const u=UNITS.find(x=>x.no==n);if(u)sel.add(u.id)});document.querySelectorAll("[data-u]").forEach(c=>c.checked=sel.has(c.dataset.u))}
 render();
