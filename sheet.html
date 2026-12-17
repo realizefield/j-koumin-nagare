@@ -104,7 +104,7 @@ rt{font-size:9px;color:var(--sub);font-weight:500}
 .howto ol{margin:0;padding-left:1.5em}
 .tocl{width:100%;border-collapse:collapse;font-size:13px;line-height:1.6}
 .tocl td{border-bottom:1px solid var(--line);padding:1.5px 6px}
-.tocl td.era{color:#fff;background:var(--red);font-weight:900;text-align:center;width:14mm;border-bottom:2px solid #fff}
+.tocl td.era{color:#fff;background:var(--red);font-weight:900;text-align:center;width:19mm;white-space:nowrap;border-bottom:2px solid #fff}
 .tocl td.no{font-weight:900;color:var(--red);width:16mm;white-space:nowrap}
 .tocl td.pg{text-align:right;width:14mm;color:var(--sub)}
 /* 解答ページ */
@@ -1696,7 +1696,9 @@ function render(){
       <h5>裏：ミニテスト</h5>${ans.map((a,i)=>`問${i+1} <b>${a}</b>`).join("　")}
       <h5>裏：ひとこと理由（例）</h5>${esc(u.why?u.why.a:"（自由に書かせる）")}</div>`).join("")}</section>`;
   }
-  if($("#cov").checked)h=coverPages()+h;
+  if($("#cov").checked){h=coverPages()+h;
+    /* 中綴じ用：総ページ数を4の倍数にする（足りない分はメモページ） */
+    let n=2+us.length*2;while(n%4){n++;h+=`<section class="page"><div class="side">p.${n}</div><div class="head"><h2>メモ</h2></div><div class="memo" style="margin-top:0"></div></section>`}}
   $("#out").innerHTML=h;
   (document.fonts?document.fonts.ready:Promise.resolve()).then(fit);
 }
